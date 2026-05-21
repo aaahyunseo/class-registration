@@ -28,4 +28,8 @@ public class EnrollmentEntity extends BaseEntity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private EnrollmentStatus status;
+
+    public void setStatus(EnrollmentStatus status) {
+        this.status = status;
+    }
 }
