@@ -20,7 +20,7 @@ public class AuthenticationConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(final InterceptorRegistry registry) {
         registry.addInterceptor(authenticationInterceptor)
-                .addPathPatterns("/auth/**", "/users/**")
+                .addPathPatterns("/auth/**", "/users/**", "/courses/**")
                 .excludePathPatterns();
     }
 
