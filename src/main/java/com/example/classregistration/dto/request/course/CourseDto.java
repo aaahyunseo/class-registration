@@ -1,6 +1,5 @@
 package com.example.classregistration.dto.request.course;
 
-import com.example.classregistration.domain.course.type.CourseStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -37,8 +36,4 @@ public class CourseDto {
     @NotNull(message = "강의 종료일을 입력해주세요.")
     @Schema(description = "강의 종료일", example = "2026-06-22")
     private LocalDate endDate;
-
-    @NotNull(message = "강의 상태를 입력해주세요.")
-    @Schema(description = "강의 상태 (DRAFT 또는 OPEN)", example = "OPEN")
-    private CourseStatus status;
 }

@@ -51,4 +51,8 @@ public class CourseEntity extends BaseEntity {
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EnrollmentEntity> enrollments;
+
+    public void setStatus(CourseStatus status) {
+        this.status = status;
+    }
 }
