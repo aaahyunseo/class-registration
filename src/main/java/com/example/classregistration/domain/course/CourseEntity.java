@@ -55,4 +55,12 @@ public class CourseEntity extends BaseEntity {
     public void setStatus(CourseStatus status) {
         this.status = status;
     }
+
+    public void increaseEnrollmentCount() {
+        this.enrollmentCount++;
+
+        if(this.enrollmentCount >= this.enrollmentLimit) {
+            this.status = CourseStatus.CLOSED;
+        }
+    }
 }
