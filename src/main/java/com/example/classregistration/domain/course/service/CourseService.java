@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -37,10 +38,20 @@ public class CourseService {
                 .enrollmentCount(0)
                 .startDate(courseDto.getStartDate())
                 .endDate(courseDto.getEndDate())
-                .status(courseDto.getStatus())
+                .status(CourseStatus.DRAFT)
                 .creator(user)
                 .build();
         courseRepository.save(newCourse);
+    }
+
+    /**
+     * 강의 오픈
+     * **/
+    @Transactional
+    public void openCourse(UserEntity user, UUID courseId) {
+        validateCreator(user);
+        CourseEntity course = validateOwnedCourse(courseId, user);
+        course.setStatus(CourseStatus.OPEN);
     }
 
     /**
@@ -71,6 +82,12 @@ public class CourseService {
     }
 
     public void validateCreator(UserEntity user) {
+        // 강의 개설이 가능한 CREATOR 인지 확인
         if(user.getRole() != UserRole.CREATOR) throw new ForbiddenException(ErrorCode.NO_ACCESS);
+    }
+
+    public CourseEntity validateOwnedCourse(UUID courseId, UserEntity creator) {
+        // 강의 오픈이 가능한 강사 본인의 강의 ID 인지 확인
+        return courseRepository.findByIdAndCreator(courseId, creator).orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND));
     }
 }

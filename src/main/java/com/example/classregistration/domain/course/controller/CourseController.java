@@ -31,6 +31,14 @@ public class CourseController {
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "강의 등록 완료"), HttpStatus.OK);
     }
 
+    @Operation(summary = "강의 오픈", description = "강의 상태를 DRAFT에서 OPEN으로 변경합니다. (강의 전체 조회에서 해당 강의 ID를 찾아 입력해주세요.)")
+    @PatchMapping("/{courseId}/open")
+    public ResponseEntity<ResponseDto<Void>> openCourse(@Parameter(hidden = true) @AuthenticatedUser UserEntity user
+                                                        , @PathVariable UUID courseId) {
+        courseService.openCourse(user, courseId);
+        return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "강의 오픈 완료"), HttpStatus.OK);
+    }
+
     @Operation(summary = "강의 전체 조회", description = "강의 상태에 따라 필터링(ALL, DRAFT, OPEN, CLOSED)하여 전체 강의를 10개씩 조회합니다.")
     @GetMapping
     public ResponseEntity<ResponseDto<CourseListResponseData>> getCourseList(@RequestParam(defaultValue = "ALL") String filter,
