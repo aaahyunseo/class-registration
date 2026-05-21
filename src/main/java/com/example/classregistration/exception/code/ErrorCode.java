@@ -18,6 +18,7 @@ public enum ErrorCode {
     // NotFoundException
     COOKIE_NOT_FOUND("4040", "쿠키를 찾을 수 없습니다."),
     USER_NOT_FOUND("4041", "유저를 찾을 수 없습니다."),
+    COURSE_NOT_FOUND("4042", "강의를 찾을 수 없습니다."),
 
     // ConflictException
     DUPLICATED_EMAIL("4090", "이미 사용중인 이메일입니다."),
