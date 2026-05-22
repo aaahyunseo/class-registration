@@ -92,6 +92,7 @@ public class CourseService {
      * **/
     @Transactional(readOnly = true)
     public CourseStudentListData getCourseStudentList(UserEntity user, UUID courseId) {
+        validateCreator(user);
         CourseEntity course = validateOwnedCourse(courseId, user);
         List<EnrollmentEntity> enrollments = enrollmentRepository.findAllByCourseWithStudent(course);
         return CourseStudentListData.of(enrollments);
