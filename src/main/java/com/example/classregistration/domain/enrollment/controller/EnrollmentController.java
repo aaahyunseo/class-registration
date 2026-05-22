@@ -4,6 +4,7 @@ import com.example.classregistration.authentication.AuthenticatedUser;
 import com.example.classregistration.domain.enrollment.service.EnrollmentService;
 import com.example.classregistration.domain.user.UserEntity;
 import com.example.classregistration.dto.response.ResponseDto;
+import com.example.classregistration.dto.response.enrollment.EnrollmentListResponseData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ public class EnrollmentController {
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "수강 신청 완료"), HttpStatus.OK);
     }
 
-    @Operation(summary = "수강 강의 결제", description = "수강 신청 ID를 입력해 결제를 진행합니다.")
+    @Operation(summary = "수강 강의 결제", description = "수강 신청 ID를 입력해 결제를 진행합니다. (수강 신청 목록을 조회하여 enrollmentId를 입력합니다.)")
     @PostMapping("/{enrollmentId}/payments")
     public ResponseEntity<ResponseDto<Void>> payEnrollment(@Parameter(hidden = true) @AuthenticatedUser UserEntity user,
                                                           @PathVariable UUID enrollmentId) {
@@ -41,5 +42,12 @@ public class EnrollmentController {
                                                            @PathVariable UUID enrollmentId) {
         enrollmentService.cancelEnrollment(user, enrollmentId);
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "수강 신청 취소 완료"), HttpStatus.OK);
+    }
+
+    @Operation(summary = "수강 신청 목록 조회", description = "수강생의 수강 신청 목록을 조회합니다.")
+    @GetMapping("/list")
+    public ResponseEntity<ResponseDto<EnrollmentListResponseData>> getEnrollmentList(@Parameter(hidden = true) @AuthenticatedUser UserEntity user) {
+        EnrollmentListResponseData enrollmentList = enrollmentService.getEnrollmentList(user);
+        return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "수강 신청 목록 조회 완료", enrollmentList), HttpStatus.OK);
     }
 }

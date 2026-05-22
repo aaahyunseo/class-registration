@@ -7,6 +7,7 @@ import com.example.classregistration.domain.enrollment.EnrollmentEntity;
 import com.example.classregistration.domain.enrollment.repository.EnrollmentRepository;
 import com.example.classregistration.domain.enrollment.type.EnrollmentStatus;
 import com.example.classregistration.domain.user.UserEntity;
+import com.example.classregistration.dto.response.enrollment.EnrollmentListResponseData;
 import com.example.classregistration.exception.ConflictException;
 import com.example.classregistration.exception.NotFoundException;
 import com.example.classregistration.exception.code.ErrorCode;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -65,16 +67,28 @@ public class EnrollmentService {
         enrollment.setStatus(EnrollmentStatus.CANCELLED);
     }
 
+    /**
+     * 수강 신청 목록 조회
+     * **/
+    @Transactional(readOnly = true)
+    public EnrollmentListResponseData getEnrollmentList(UserEntity user) {
+        List<EnrollmentEntity> enrollmentList = enrollmentRepository.findAllByStudentWithCourse(user);
+        return EnrollmentListResponseData.of(enrollmentList);
+    }
+
     public CourseEntity validateCourse(UUID courseId) {
         // 강의 ID가 유효한지 확인 + 동시성 처리
         return courseRepository.findByIdWithLock(courseId).orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND));
     }
 
     public void validateEnrollmentAvailable(CourseEntity course, UserEntity student) {
-        // 강의 최대 인원 초과 하지 않았는지
+        // 강의 모집 마감인지
         if(course.getStatus() == CourseStatus.CLOSED) throw new ConflictException(ErrorCode.COURSE_CLOSED);
 
-        // 강의 상태 OPEN 인지
+        // 강의 모집 전인지
+        if(course.getStatus() == CourseStatus.DRAFT) throw new ConflictException(ErrorCode.COURSE_DRAFT);
+
+        // 강의 최대 인원 초과 하지 않았는지
         if(course.getEnrollmentCount() >= course.getEnrollmentLimit()) throw new ConflictException(ErrorCode.COURSE_FULL);
 
         // 이미 신청한 강의인지
