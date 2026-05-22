@@ -12,11 +12,14 @@ import com.example.classregistration.exception.ConflictException;
 import com.example.classregistration.exception.NotFoundException;
 import com.example.classregistration.exception.code.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -71,8 +74,10 @@ public class EnrollmentService {
      * 수강 신청 목록 조회
      * **/
     @Transactional(readOnly = true)
-    public EnrollmentListResponseData getEnrollmentList(UserEntity user) {
-        List<EnrollmentEntity> enrollmentList = enrollmentRepository.findAllByStudentWithCourse(user);
+    public EnrollmentListResponseData getEnrollmentList(UserEntity user, int page) {
+        int pageNumber = Math.max(page, 1);
+        Pageable pageable = PageRequest.of(pageNumber - 1, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<EnrollmentEntity> enrollmentList = enrollmentRepository.findAllByStudent(user, pageable);
         return EnrollmentListResponseData.of(enrollmentList);
     }
 
