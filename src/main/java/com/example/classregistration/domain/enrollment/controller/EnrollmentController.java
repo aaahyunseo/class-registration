@@ -37,7 +37,7 @@ public class EnrollmentController {
     }
 
     @Operation(summary = "수강 취소", description = "수강 신청 ID를 입력해 수강 취소를 진행합니다.")
-    @PostMapping("/{enrollmentId}")
+    @DeleteMapping("/{enrollmentId}")
     public ResponseEntity<ResponseDto<Void>> cancelEnrollment(@Parameter(hidden = true) @AuthenticatedUser UserEntity user,
                                                            @PathVariable UUID enrollmentId) {
         enrollmentService.cancelEnrollment(user, enrollmentId);

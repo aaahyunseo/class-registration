@@ -68,6 +68,10 @@ public class EnrollmentService {
         EnrollmentEntity enrollment = validateEnrollment(enrollmentId, user);
         validateCancellationAvailable(enrollment);
         enrollment.setStatus(EnrollmentStatus.CANCELLED);
+
+        CourseEntity course = courseRepository.findByIdWithLock(enrollment.getCourse().getId())
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND));
+        course.decreaseEnrollmentCount();
     }
 
     /**
@@ -107,6 +111,11 @@ public class EnrollmentService {
     }
 
     public void validateCancellationAvailable(EnrollmentEntity enrollment) {
+        // 이미 취소한 강의인지 확인
+        if(enrollment.getStatus() == EnrollmentStatus.CANCELLED) {
+            throw new ConflictException(ErrorCode.ENROLLMENT_ALREADY_CANCELLED);
+        }
+
         // 수강 취소 가능한지 확인 (결제일로부터 7일 이내)
         if(enrollment.getUpdatedAt().plusDays(7).isBefore(LocalDateTime.now())) {
             throw new ConflictException(ErrorCode.CANCEL_PERIOD_EXPIRED);

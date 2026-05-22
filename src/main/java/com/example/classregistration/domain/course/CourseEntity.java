@@ -63,4 +63,14 @@ public class CourseEntity extends BaseEntity {
             this.status = CourseStatus.CLOSED;
         }
     }
+
+    public void decreaseEnrollmentCount() {
+        if(this.enrollmentCount > 0) {
+            this.enrollmentCount--;
+        }
+
+        if(this.status == CourseStatus.CLOSED && this.enrollmentCount < this.enrollmentLimit) {
+            this.status = CourseStatus.OPEN;
+        }
+    }
 }
