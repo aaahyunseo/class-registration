@@ -24,9 +24,10 @@ public enum ErrorCode {
     // ConflictException
     DUPLICATED_EMAIL("4090", "이미 사용중인 이메일입니다."),
     COURSE_CLOSED("4091", "모집 마감된 강의 입니다."),
-    COURSE_FULL("4092", "모집 인원이 초과하였습니다."),
-    DUPLICATED_COURSE("4093", "이미 신청한 강의 입니다."),
-    CANCEL_PERIOD_EXPIRED("4094", "수강 취소 기간이 지났습니다."),
+    COURSE_DRAFT("4092", "모집 전인 강의 입니다."),
+    COURSE_FULL("4093", "모집 인원이 초과하였습니다."),
+    DUPLICATED_COURSE("4094", "이미 신청한 강의 입니다."),
+    CANCEL_PERIOD_EXPIRED("4095", "수강 취소 기간이 지났습니다."),
 
     // ValidationException
     NOT_NULL("9001", "필수값이 누락되었습니다."),
