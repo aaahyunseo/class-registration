@@ -82,17 +82,17 @@ public class EnrollmentService {
     }
 
     public void validateEnrollmentAvailable(CourseEntity course, UserEntity student) {
-        // 강의 모집 마감인지
-        if(course.getStatus() == CourseStatus.CLOSED) throw new ConflictException(ErrorCode.COURSE_CLOSED);
-
         // 강의 모집 전인지
         if(course.getStatus() == CourseStatus.DRAFT) throw new ConflictException(ErrorCode.COURSE_DRAFT);
 
-        // 강의 최대 인원 초과 하지 않았는지
-        if(course.getEnrollmentCount() >= course.getEnrollmentLimit()) throw new ConflictException(ErrorCode.COURSE_FULL);
+        // 강의 모집 마감인지
+        if(course.getStatus() == CourseStatus.CLOSED) throw new ConflictException(ErrorCode.COURSE_CLOSED);
 
         // 이미 신청한 강의인지
         if(enrollmentRepository.findByCourseAndStudent(course, student).isPresent()) throw new ConflictException(ErrorCode.DUPLICATED_COURSE);
+
+        // 강의 최대 인원 초과 하지 않았는지
+        if(course.getEnrollmentCount() >= course.getEnrollmentLimit()) throw new ConflictException(ErrorCode.COURSE_FULL);
     }
 
     public EnrollmentEntity validateEnrollment(UUID enrollmentId, UserEntity user) {
