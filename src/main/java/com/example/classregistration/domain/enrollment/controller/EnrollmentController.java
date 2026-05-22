@@ -46,8 +46,9 @@ public class EnrollmentController {
 
     @Operation(summary = "수강 신청 목록 조회", description = "수강생의 수강 신청 목록을 조회합니다.")
     @GetMapping("/list")
-    public ResponseEntity<ResponseDto<EnrollmentListResponseData>> getEnrollmentList(@Parameter(hidden = true) @AuthenticatedUser UserEntity user) {
-        EnrollmentListResponseData enrollmentList = enrollmentService.getEnrollmentList(user);
+    public ResponseEntity<ResponseDto<EnrollmentListResponseData>> getEnrollmentList(@Parameter(hidden = true) @AuthenticatedUser UserEntity user,
+                                                                                     @RequestParam(defaultValue = "1") int page) {
+        EnrollmentListResponseData enrollmentList = enrollmentService.getEnrollmentList(user, page);
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "수강 신청 목록 조회 완료", enrollmentList), HttpStatus.OK);
     }
 }
