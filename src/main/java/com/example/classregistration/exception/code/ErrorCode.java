@@ -28,6 +28,7 @@ public enum ErrorCode {
     COURSE_FULL("4093", "모집 인원이 초과하였습니다."),
     DUPLICATED_COURSE("4094", "이미 신청한 강의 입니다."),
     CANCEL_PERIOD_EXPIRED("4095", "수강 취소 기간이 지났습니다."),
+    ENROLLMENT_ALREADY_CANCELLED("4096", "이미 취소된 수강 신청입니다."),
 
     // ValidationException
     NOT_NULL("9001", "필수값이 누락되었습니다."),
