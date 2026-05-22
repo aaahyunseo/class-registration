@@ -7,6 +7,7 @@ import com.example.classregistration.dto.request.course.CourseDto;
 import com.example.classregistration.dto.response.ResponseDto;
 import com.example.classregistration.dto.response.course.CourseListResponseData;
 import com.example.classregistration.dto.response.course.CourseResponseDto;
+import com.example.classregistration.dto.response.course.CourseStudentListData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
@@ -52,5 +53,13 @@ public class CourseController {
     public ResponseEntity<ResponseDto<CourseResponseDto>> getCourse(@PathVariable UUID courseId) {
         CourseResponseDto courseResponseDto  = courseService.getCourse(courseId);
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK,  "강의 상세 조회 완료", courseResponseDto), HttpStatus.OK);
+    }
+
+    @Operation(summary = "강의별 수강생 목록 조회", description = "강의ID로 해당 강의를 신청한 수강생 목록과 신청 상태를 조회합니다.")
+    @GetMapping("/{courseId}/students")
+    public ResponseEntity<ResponseDto<CourseStudentListData>> getCourseStudentList(@Parameter(hidden = true) @AuthenticatedUser UserEntity user,
+                                                                                   @PathVariable UUID courseId) {
+        CourseStudentListData courseStudentListData = courseService.getCourseStudentList(user, courseId);
+        return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "강의별 수강생 목록 조회 완료", courseStudentListData), HttpStatus.OK);
     }
 }

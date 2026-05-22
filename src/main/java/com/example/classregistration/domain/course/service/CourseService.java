@@ -3,11 +3,14 @@ package com.example.classregistration.domain.course.service;
 import com.example.classregistration.domain.course.CourseEntity;
 import com.example.classregistration.domain.course.repository.CourseRepository;
 import com.example.classregistration.domain.course.type.CourseStatus;
+import com.example.classregistration.domain.enrollment.EnrollmentEntity;
+import com.example.classregistration.domain.enrollment.repository.EnrollmentRepository;
 import com.example.classregistration.domain.user.UserEntity;
 import com.example.classregistration.domain.user.type.UserRole;
 import com.example.classregistration.dto.request.course.CourseDto;
 import com.example.classregistration.dto.response.course.CourseListResponseData;
 import com.example.classregistration.dto.response.course.CourseResponseDto;
+import com.example.classregistration.dto.response.course.CourseStudentListData;
 import com.example.classregistration.exception.ForbiddenException;
 import com.example.classregistration.exception.NotFoundException;
 import com.example.classregistration.exception.code.ErrorCode;
@@ -19,12 +22,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class CourseService {
     private final CourseRepository courseRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
     /**
      * 강의 등록
@@ -80,6 +85,16 @@ public class CourseService {
     public CourseResponseDto getCourse(UUID courseId) {
         CourseEntity course = courseRepository.findById(courseId).orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND));
         return CourseResponseDto.of(course);
+    }
+
+    /**
+     * 강의별 수강생 목록 조회
+     * **/
+    @Transactional(readOnly = true)
+    public CourseStudentListData getCourseStudentList(UserEntity user, UUID courseId) {
+        CourseEntity course = validateOwnedCourse(courseId, user);
+        List<EnrollmentEntity> enrollments = enrollmentRepository.findAllByCourseWithStudent(course);
+        return CourseStudentListData.of(enrollments);
     }
 
     public void validateCreator(UserEntity user) {

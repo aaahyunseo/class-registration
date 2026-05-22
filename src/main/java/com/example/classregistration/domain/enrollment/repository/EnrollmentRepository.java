@@ -23,4 +23,12 @@ public interface EnrollmentRepository extends JpaRepository<EnrollmentEntity, UU
         where e.student = :student
     """)
     List<EnrollmentEntity> findAllByStudentWithCourse(@Param("student") UserEntity student);
+
+    @Query("""
+        select e
+        from EnrollmentEntity e
+        join fetch e.student
+        where e.course = :course
+    """)
+    List<EnrollmentEntity> findAllByCourseWithStudent(@Param("course") CourseEntity course);
 }
