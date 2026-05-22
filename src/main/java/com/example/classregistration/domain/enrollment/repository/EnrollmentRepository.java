@@ -16,22 +16,7 @@ import java.util.UUID;
 public interface EnrollmentRepository extends JpaRepository<EnrollmentEntity, UUID> {
     Optional<EnrollmentEntity> findByCourseAndStudent(CourseEntity course, UserEntity student);
     Optional<EnrollmentEntity> findByIdAndStudent(UUID enrollmentId, UserEntity student);
-
-    @Query(
-            value = """
-                    select e
-                    from EnrollmentEntity e
-                    join fetch e.course c
-                    join fetch c.creator
-                    where e.student = :student
-                    """,
-            countQuery = """
-                    select count(e)
-                    from EnrollmentEntity e
-                    where e.student = :student
-                    """
-    )
-    Page<EnrollmentEntity> findAllByStudentWithCourse(@Param("student") UserEntity student, Pageable pageable);
+    Page<EnrollmentEntity> findAllByStudent(UserEntity student, Pageable pageable);
 
     @Query("""
         select e

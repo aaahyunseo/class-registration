@@ -77,7 +77,7 @@ public class EnrollmentService {
     public EnrollmentListResponseData getEnrollmentList(UserEntity user, int page) {
         int pageNumber = Math.max(page, 1);
         Pageable pageable = PageRequest.of(pageNumber - 1, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<EnrollmentEntity> enrollmentList = enrollmentRepository.findAllByStudentWithCourse(user, pageable);
+        Page<EnrollmentEntity> enrollmentList = enrollmentRepository.findAllByStudent(user, pageable);
         return EnrollmentListResponseData.of(enrollmentList);
     }
 
