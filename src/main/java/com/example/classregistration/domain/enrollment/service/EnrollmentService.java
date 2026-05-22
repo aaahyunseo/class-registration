@@ -102,6 +102,7 @@ public class EnrollmentService {
     }
 
     public void validateCancellationAvailable(EnrollmentEntity enrollment) {
+        // 수강 취소 가능한지 확인 (결제일로부터 7일 이내)
         if(enrollment.getUpdatedAt().plusDays(7).isBefore(LocalDateTime.now())) {
             throw new ConflictException(ErrorCode.CANCEL_PERIOD_EXPIRED);
         }
