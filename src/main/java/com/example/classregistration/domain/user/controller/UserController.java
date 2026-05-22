@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
     private final UserService userService;
 
-    @Operation(summary = "사용자 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다. (사용자가 CREATOR일 경우 강사 본인의 강의 목록 리스트가, STUDENT일 경우 수강 중인 강의 목록 리스트가 출력됩니다.")
+    @Operation(summary = "사용자 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
     @GetMapping("/info")
     public ResponseEntity<ResponseDto<UserResponseDto>> getUserInfo(@Parameter(hidden = true) @AuthenticatedUser UserEntity user) {
         UserResponseDto userResponseDto = userService.getUserInfo(user);

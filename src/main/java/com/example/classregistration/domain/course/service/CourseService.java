@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,7 +61,7 @@ public class CourseService {
      * - 강의 상태에 따라 필터링 (ALL, DRAFT, OPEN, CLOSED)
      * **/
     public CourseListResponseData getCourseList(String filter, int page) {
-        Pageable pageable = PageRequest.of(page-1, 10);
+        Pageable pageable = PageRequest.of(page-1, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<CourseEntity> courses;
 
         if(filter == null || filter.isBlank() || filter.equalsIgnoreCase("ALL")) {
