@@ -2,8 +2,8 @@ package com.example.classregistration.domain.user;
 
 import com.example.classregistration.domain.BaseEntity;
 import com.example.classregistration.domain.course.CourseEntity;
-import com.example.classregistration.domain.enrollment.EnrollmentEntity;
 import com.example.classregistration.domain.user.type.UserRole;
+import com.example.classregistration.domain.waitlist.WaitListEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -34,4 +34,7 @@ public class UserEntity extends BaseEntity {
 
     @OneToMany(mappedBy = "creator", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CourseEntity> courses;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WaitListEntity> waitlist;
 }

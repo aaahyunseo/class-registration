@@ -4,6 +4,7 @@ import com.example.classregistration.domain.BaseEntity;
 import com.example.classregistration.domain.course.type.CourseStatus;
 import com.example.classregistration.domain.enrollment.EnrollmentEntity;
 import com.example.classregistration.domain.user.UserEntity;
+import com.example.classregistration.domain.waitlist.WaitListEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -52,6 +53,9 @@ public class CourseEntity extends BaseEntity {
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EnrollmentEntity> enrollments;
 
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WaitListEntity> waitlist;
+
     public void setStatus(CourseStatus status) {
         this.status = status;
     }
@@ -60,7 +64,7 @@ public class CourseEntity extends BaseEntity {
         this.enrollmentCount++;
 
         if(this.enrollmentCount >= this.enrollmentLimit) {
-            this.status = CourseStatus.CLOSED;
+            this.status = CourseStatus.FULL;
         }
     }
 
@@ -69,7 +73,7 @@ public class CourseEntity extends BaseEntity {
             this.enrollmentCount--;
         }
 
-        if(this.status == CourseStatus.CLOSED && this.enrollmentCount < this.enrollmentLimit) {
+        if(this.status == CourseStatus.FULL && this.enrollmentCount < this.enrollmentLimit) {
             this.status = CourseStatus.OPEN;
         }
     }
