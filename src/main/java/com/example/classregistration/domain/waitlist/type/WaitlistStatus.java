@@ -1,6 +1,6 @@
 package com.example.classregistration.domain.waitlist.type;
 
-public enum WaitListStatus {
+public enum WaitlistStatus {
     /**
      * WAITING : 신청 대기
      * ENROLLED : 자동 신청 완료
