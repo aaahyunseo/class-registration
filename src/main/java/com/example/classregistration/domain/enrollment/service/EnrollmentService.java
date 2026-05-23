@@ -5,6 +5,7 @@ import com.example.classregistration.domain.course.repository.CourseRepository;
 import com.example.classregistration.domain.course.type.CourseStatus;
 import com.example.classregistration.domain.enrollment.EnrollmentEntity;
 import com.example.classregistration.domain.enrollment.repository.EnrollmentRepository;
+import com.example.classregistration.domain.enrollment.type.EnrollmentApplyResult;
 import com.example.classregistration.domain.enrollment.type.EnrollmentStatus;
 import com.example.classregistration.domain.user.UserEntity;
 import com.example.classregistration.domain.waitlist.WaitListEntity;
@@ -37,7 +38,7 @@ public class EnrollmentService {
      * - enrollmentLimit 이상이면 대기열로 이동 -> 강의 상태 변경 (OPEN -> FULL)
      * **/
     @Transactional
-    public void enrollCourse(UserEntity user, UUID courseId) {
+    public EnrollmentApplyResult enrollCourse(UserEntity user, UUID courseId) {
         CourseEntity course = validateCourse(courseId);
 
         validateEnrollmentAvailable(course, user);
@@ -45,7 +46,7 @@ public class EnrollmentService {
         // 정원 가득 찼을 경우 대기열에 저장
         if(course.getStatus() == CourseStatus.FULL) {
             createWaitlist(course, user);
-            return;
+            return EnrollmentApplyResult.WAITLISTED;
         }
 
         EnrollmentEntity enrollment = EnrollmentEntity.builder()
@@ -57,6 +58,7 @@ public class EnrollmentService {
         enrollmentRepository.save(enrollment);
 
         course.increaseEnrollmentCount();
+        return EnrollmentApplyResult.ENROLLED;
     }
 
     /**
