@@ -7,6 +7,9 @@ import com.example.classregistration.domain.enrollment.EnrollmentEntity;
 import com.example.classregistration.domain.enrollment.repository.EnrollmentRepository;
 import com.example.classregistration.domain.enrollment.type.EnrollmentStatus;
 import com.example.classregistration.domain.user.UserEntity;
+import com.example.classregistration.domain.waitlist.WaitListEntity;
+import com.example.classregistration.domain.waitlist.repository.WaitListRepository;
+import com.example.classregistration.domain.waitlist.type.WaitListStatus;
 import com.example.classregistration.dto.response.enrollment.EnrollmentListResponseData;
 import com.example.classregistration.exception.ConflictException;
 import com.example.classregistration.exception.NotFoundException;
@@ -27,16 +30,23 @@ import java.util.UUID;
 public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final CourseRepository courseRepository;
+    private final WaitListRepository waitListRepository;
 
     /**
      * 수강 신청
-     * - enrollmentLimit 이상이면 신청 거부 -> 강의 상태 변경 (OPEN -> CLOSED)
+     * - enrollmentLimit 이상이면 대기열로 이동 -> 강의 상태 변경 (OPEN -> FULL)
      * **/
     @Transactional
     public void enrollCourse(UserEntity user, UUID courseId) {
         CourseEntity course = validateCourse(courseId);
 
         validateEnrollmentAvailable(course, user);
+
+        // 정원 가득 찼을 경우 대기열에 저장
+        if(course.getStatus() == CourseStatus.FULL) {
+            createWaitlist(course, user);
+            return;
+        }
 
         EnrollmentEntity enrollment = EnrollmentEntity.builder()
                 .course(course)
@@ -67,11 +77,14 @@ public class EnrollmentService {
     public void cancelEnrollment(UserEntity user, UUID enrollmentId) {
         EnrollmentEntity enrollment = validateEnrollment(enrollmentId, user);
         validateCancellationAvailable(enrollment);
-        enrollment.setStatus(EnrollmentStatus.CANCELLED);
 
         CourseEntity course = courseRepository.findByIdWithLock(enrollment.getCourse().getId())
                 .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND));
+
+        enrollment.setStatus(EnrollmentStatus.CANCELLED);
         course.decreaseEnrollmentCount();
+
+        promoteWaitlist(course);
     }
 
     /**
@@ -83,6 +96,41 @@ public class EnrollmentService {
         Pageable pageable = PageRequest.of(pageNumber - 1, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<EnrollmentEntity> enrollmentList = enrollmentRepository.findAllByStudent(user, pageable);
         return EnrollmentListResponseData.of(enrollmentList);
+    }
+
+    /**
+     * 대기열 등록
+     * **/
+    public void createWaitlist(CourseEntity course, UserEntity user) {
+        WaitListEntity waitlist = WaitListEntity.builder()
+                .course(course)
+                .student(user)
+                .status(WaitListStatus.WAITING)
+                .build();
+        waitListRepository.save(waitlist);
+    }
+
+    /**
+     * 대기자 수강 신청 자동 승급
+     * **/
+    private void promoteWaitlist(CourseEntity course) {
+        WaitListEntity waitList = waitListRepository
+                .findFirstByCourseAndStatusOrderByCreatedAtAsc(course, WaitListStatus.WAITING)
+                .orElse(null);
+
+        if(waitList == null) return;
+
+        EnrollmentEntity enrollment = EnrollmentEntity.builder()
+                .course(course)
+                .student(waitList.getStudent())
+                .status(EnrollmentStatus.PENDING)
+                .build();
+
+        enrollmentRepository.save(enrollment);
+
+        waitList.setStatus(WaitListStatus.ENROLLED);
+
+        course.increaseEnrollmentCount();
     }
 
     public CourseEntity validateCourse(UUID courseId) {
@@ -100,8 +148,8 @@ public class EnrollmentService {
         // 이미 신청한 강의인지
         if(enrollmentRepository.findByCourseAndStudent(course, student).isPresent()) throw new ConflictException(ErrorCode.DUPLICATED_COURSE);
 
-        // 강의 최대 인원 초과 하지 않았는지
-        if(course.getEnrollmentCount() >= course.getEnrollmentLimit()) throw new ConflictException(ErrorCode.COURSE_FULL);
+        // 대기열에 존재하는지 확인
+        if(waitListRepository.findByCourseAndStudent(course, student).isPresent()) throw new ConflictException(ErrorCode.DUPLICATED_WAITLIST);
     }
 
     public EnrollmentEntity validateEnrollment(UUID enrollmentId, UserEntity user) {

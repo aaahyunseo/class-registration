@@ -40,7 +40,7 @@ public class CourseController {
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "강의 오픈 완료"), HttpStatus.OK);
     }
 
-    @Operation(summary = "강의 전체 조회", description = "강의 상태에 따라 필터링(ALL, DRAFT, OPEN, CLOSED)하여 전체 강의를 10개씩 조회합니다.")
+    @Operation(summary = "강의 전체 조회", description = "강의 상태에 따라 필터링(ALL, DRAFT, OPEN, CLOSED, FULL)하여 전체 강의를 10개씩 조회합니다.")
     @GetMapping
     public ResponseEntity<ResponseDto<CourseListResponseData>> getCourseList(@RequestParam(defaultValue = "ALL") String filter,
                                                                              @RequestParam(defaultValue = "1") int page) {
