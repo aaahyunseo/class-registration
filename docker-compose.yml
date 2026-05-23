@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: course-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: course-app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      DB_USERNAME: ${MYSQL_USERNAME}
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      JWT_SECRET_ACCESS_KEY: ${JWT_SECRET_ACCESS_KEY}
+      JWT_ACCESS_EXPIRE_LENGTH: 3600000
+      PBKDF2_SALT: ${PBKDF2_SALT}
+      PBKDF2_ITERATION_COUNT: 10000
+      PBKDF2_KEY_LENGTH: 256
+    depends_on:
+      mysql:
+        condition: service_healthy
