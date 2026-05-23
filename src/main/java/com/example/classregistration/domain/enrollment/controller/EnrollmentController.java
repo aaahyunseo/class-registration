@@ -6,6 +6,7 @@ import com.example.classregistration.domain.enrollment.type.EnrollmentApplyResul
 import com.example.classregistration.domain.user.UserEntity;
 import com.example.classregistration.dto.response.ResponseDto;
 import com.example.classregistration.dto.response.enrollment.EnrollmentListResponseData;
+import com.example.classregistration.dto.response.waitlist.WaitlistResponseData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
@@ -52,5 +53,12 @@ public class EnrollmentController {
                                                                                      @RequestParam(defaultValue = "1") int page) {
         EnrollmentListResponseData enrollmentList = enrollmentService.getEnrollmentList(user, page);
         return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "수강 신청 목록 조회 완료", enrollmentList), HttpStatus.OK);
+    }
+
+    @Operation(summary = "대기열 목록 조회", description = "수강생의 현재 대기열 목록을 조회합니다.")
+    @GetMapping("/waitlist")
+    public ResponseEntity<ResponseDto<WaitlistResponseData>> getMyWaitlists(@Parameter(hidden = true) @AuthenticatedUser UserEntity user) {
+        WaitlistResponseData waitlists = enrollmentService.getMyWaitlists(user);
+        return new ResponseEntity<>(ResponseDto.res(HttpStatus.OK, "대기열 목록 조회 완료", waitlists), HttpStatus.OK);
     }
 }

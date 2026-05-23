@@ -10,8 +10,10 @@ import com.example.classregistration.domain.enrollment.type.EnrollmentStatus;
 import com.example.classregistration.domain.user.UserEntity;
 import com.example.classregistration.domain.waitlist.WaitListEntity;
 import com.example.classregistration.domain.waitlist.repository.WaitListRepository;
-import com.example.classregistration.domain.waitlist.type.WaitListStatus;
+import com.example.classregistration.domain.waitlist.type.WaitlistStatus;
 import com.example.classregistration.dto.response.enrollment.EnrollmentListResponseData;
+import com.example.classregistration.dto.response.waitlist.WaitlistResponseData;
+import com.example.classregistration.dto.response.waitlist.WaitlistResponseDto;
 import com.example.classregistration.exception.ConflictException;
 import com.example.classregistration.exception.NotFoundException;
 import com.example.classregistration.exception.code.ErrorCode;
@@ -24,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -107,7 +110,7 @@ public class EnrollmentService {
         WaitListEntity waitlist = WaitListEntity.builder()
                 .course(course)
                 .student(user)
-                .status(WaitListStatus.WAITING)
+                .status(WaitlistStatus.WAITING)
                 .build();
         waitListRepository.save(waitlist);
     }
@@ -117,7 +120,7 @@ public class EnrollmentService {
      * **/
     private void promoteWaitlist(CourseEntity course) {
         WaitListEntity waitList = waitListRepository
-                .findFirstByCourseAndStatusOrderByCreatedAtAsc(course, WaitListStatus.WAITING)
+                .findFirstByCourseAndStatusOrderByCreatedAtAsc(course, WaitlistStatus.WAITING)
                 .orElse(null);
 
         if(waitList == null) return;
@@ -130,9 +133,29 @@ public class EnrollmentService {
 
         enrollmentRepository.save(enrollment);
 
-        waitList.setStatus(WaitListStatus.ENROLLED);
+        waitList.setStatus(WaitlistStatus.ENROLLED);
 
         course.increaseEnrollmentCount();
+    }
+
+    /**
+     * 유저별 대기열 목록 조회
+     * **/
+    public WaitlistResponseData getMyWaitlists(UserEntity user) {
+        List<WaitlistResponseDto> waitlists = waitListRepository
+                .findAllByStudentAndStatusWithCourse(user, WaitlistStatus.WAITING)
+                .stream()
+                .map(waitlist -> {
+                    Long waitOrder = waitListRepository.countByCourseAndStatusAndCreatedAtLessThanEqual(
+                            waitlist.getCourse(),
+                            WaitlistStatus.WAITING,
+                            waitlist.getCreatedAt()
+                    );
+                    return WaitlistResponseDto.of(waitlist, waitOrder);
+                })
+                .toList();
+
+        return WaitlistResponseData.of(waitlists);
     }
 
     public CourseEntity validateCourse(UUID courseId) {
