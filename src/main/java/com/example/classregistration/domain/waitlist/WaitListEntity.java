@@ -3,7 +3,7 @@ package com.example.classregistration.domain.waitlist;
 import com.example.classregistration.domain.BaseEntity;
 import com.example.classregistration.domain.course.CourseEntity;
 import com.example.classregistration.domain.user.UserEntity;
-import com.example.classregistration.domain.waitlist.type.WaitListStatus;
+import com.example.classregistration.domain.waitlist.type.WaitlistStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,9 +27,9 @@ public class WaitListEntity extends BaseEntity {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private WaitListStatus status;
+    private WaitlistStatus status;
 
-    public void setStatus(WaitListStatus status) {
+    public void setStatus(WaitlistStatus status) {
         this.status = status;
     }
 }
