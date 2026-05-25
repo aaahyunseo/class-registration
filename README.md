@@ -79,31 +79,39 @@
 </br>
 
 ## 실행 방법
+**1. 프로젝트 클론**
 
-1. `main` 최신 상태를 받은 뒤 테스트를 진행합니다.
+```bash
+git clone https://github.com/aaahyunseo/class-registration
+```
+
+**2. 프로젝트 폴더 이동**
+
+```bash
+cd class-registration
+```
+
+**3. `main` 최신 상태를 받은 뒤 테스트 진행**
 
 ```bash
 git pull origin main
+```
+
+**4. Docker 컨테이너 실행**
+
+  - Docker Desktop 실행중인 상태에서 진행해야 합니다.
+  - MySQL은 로컬 환경과의 포트 충돌을 방지하기 위해 `3307` 포트로 매핑했습니다.
+```bash
 docker compose up --build
 ```
 
-2. 정상 실행되면 브라우저에서 아래 주소로 접속합니다.
+**5. Swagger 접속**
 
 ```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
-3. MySQL은 로컬 PC 기준 `3307` 포트로 열립니다.
-
-```text
-host: localhost
-port: 3307
-database: course_registration
-username: root
-password: 1234
-```
-
-4. 종료 명령어:
+**6. 애플리케이션 종료 명령어**
 
 ```bash
 docker compose down
@@ -127,10 +135,11 @@ docker compose down
 
 ## 설계 결정과 이유
 
-- 공통 응답 형식은 `ResponseDto<T>`로 통일해 `statusCode`, `message`, `data` 구조를 사용했습니다.
-- 인증은 Spring Security 대신 `HandlerInterceptor`, `AuthenticationContext`, `AuthenticatedUserArgumentResolver`를 이용해 구현했습니다.
-- 비밀번호는 PBKDF2 기반 해시로 저장합니다.
-- 수강 신청 시 `CourseRepository.findByIdWithLock()`에 `PESSIMISTIC_WRITE`를 적용해 동시 신청 상황에서 정원 초과를 방지했습니다.
+- 공통 응답 형식은 `ResponseDto<T>`로 통일해 `statusCode`, `message`, `data` 구조를 사용했습니다. 응답 스펙을 표준화하여 클라이언트의 처리 로직을 단순화하고, 예외 상황에서도 일관된 에러 코드와 메시지를 반환해 유지보수성과 디버깅 편의성을 높였습니다.
+- 인증은 Spring Security 대신 `HandlerInterceptor`, `AuthenticationContext`, `AuthenticatedUserArgumentResolver`를 이용해 구현했습니다. 프로젝트 규모에서 필요한 인증 기능을 경량화하여 적용하고, 요청 처리 흐름 및 인증 컨텍스트 전달 과정을 직접 이해하고 구현하는 데 목적을 두었습니다.
+다만 향후 권한 관리, OAuth2, 확장성 측면에서는 Spring Security 기반 구조로 개선 가능성을 고려하고 있습니다.
+- 비밀번호는 PBKDF2 기반 해시로 저장합니다. 단순 해시 방식은 무차별 대입 공격(Brute Force)에 취약할 수 있기 때문에, 반복 연산을 통해 계산 비용을 증가시키는 PBKDF2를 적용해 비밀번호를 안전하게 저장했습니다.
+- 수강 신청 시 `CourseRepository.findByIdWithLock()`에 `PESSIMISTIC_WRITE`를 적용해 동시 신청 상황에서 정원 초과를 방지했습니다. 비관적 락 방식으로 동시에 여러 요청이 발생하더라도 정원 초과 없이 안전하게 신청을 처리할 수 있도록 구현했습니다. 다만 비관적 락은 트래픽 증가 시 대기 시간이 길어질 수 있으므로, 향후에는 Redis 기반 분산 락 및 캐싱 구조를 적용해 성능과 확장성을 개선할 예정입니다.
 - 강의의 현재 신청 인원은 `CourseEntity.enrollmentCount`로 관리합니다.
 - `enrollmentCount`가 `enrollmentLimit`에 도달하면 강의 상태를 `FULL`로 변경합니다.
 - 대기열은 `WaitListEntity`로 분리했으며, 먼저 등록된 대기자를 우선 승급하기 위해 생성일 오름차순으로 조회합니다.
@@ -143,7 +152,7 @@ docker compose down
 - 강의를 `CLOSED` 상태로 변경하는 별도 API는 현재 구현되어 있지 않습니다.
 - 대기열 취소 API는 구현되어 있지 않습니다.
 - 실제 결제 시스템 연동은 구현하지 않았습니다.
-- 로그인하지 않은 요청이 인터셉터를 통과할 수 있으므로, 인증이 필요한 API에서는 `@AuthenticatedUser` 주입 여부에 대한 추가 보완 여지가 있습니다.
+- 현재 동시성 제어는 DB 비관적 락(PESSIMISTIC_WRITE) 기반으로 처리하고 있습니다. 향후에는 Redis 기반 분산 락 및 캐싱을 도입해 트래픽 증가 상황에서도 성능과 확장성을 개선할 예정입니다.
 - 과제 제출 및 로컬 실행 편의를 위해 `.env` 파일을 저장소에 포함했습니다. 운영 환경에서는 민감 정보를 Git에 올리지 않고 별도 환경변수나 secret manager로 관리해야 합니다.
 
 </br>
